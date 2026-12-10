@@ -14,6 +14,9 @@ import {
 import { deleteProject, saveProject } from "../actions";
 import { ImageField, inputClass } from "./image-field";
 import { NAV_BACK } from "@/components/page-transition";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE_OUT } from "@/lib/motion";
+import { PendingLabel } from "@/components/ui/form-motion";
 
 type SectionDraft = { key: string; heading: string; body: string };
 
@@ -131,6 +134,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     null,
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
@@ -177,11 +181,13 @@ export function ProjectForm({ project }: { project?: Project }) {
 
   function onDelete() {
     if (!project) return;
+    setDeleting(true);
     startTransition(async () => {
       const result = await deleteProject(project.id);
       if (!result.ok) {
         setStatus({ ok: false, text: result.error });
         setConfirmDelete(false);
+        setDeleting(false);
         return;
       }
       router.replace("/admin", { transitionTypes: NAV_BACK });
@@ -518,8 +524,9 @@ export function ProjectForm({ project }: { project?: Project }) {
           title="Delete"
           hint="Removes the project and its page for good."
         >
+          <AnimatePresence mode="wait" initial={false}>
           {confirmDelete ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <motion.div key="confirm" {...swapMotion} className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-foreground">
                 Delete {project.name} permanently?
               </span>
@@ -527,28 +534,32 @@ export function ProjectForm({ project }: { project?: Project }) {
                 type="button"
                 disabled={pending}
                 onClick={onDelete}
-                className="rounded-lg bg-red-500/90 px-3 py-1.5 text-sm font-medium text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] disabled:opacity-60"
+                className="rounded-lg bg-red-500/90 px-3 py-1.5 text-sm font-medium text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] disabled:cursor-progress disabled:opacity-80"
               >
-                Yes, delete
+                <PendingLabel pending={deleting} idle="Yes, delete" busy="Deleting…" />
               </button>
               <button
                 type="button"
+                disabled={deleting}
                 onClick={() => setConfirmDelete(false)}
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-muted-foreground transition-[color,transform] duration-150 hover:text-foreground active:scale-[0.97] disabled:opacity-40"
               >
                 Cancel
               </button>
-            </div>
+            </motion.div>
           ) : (
-            <button
+            <motion.button
+              key="ask"
+              {...swapMotion}
               type="button"
               onClick={() => setConfirmDelete(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-1.5 text-sm text-red-400 transition-colors hover:bg-red-500/10"
             >
               <Trash2 className="size-4" aria-hidden />
               Delete project
-            </button>
+            </motion.button>
           )}
+          </AnimatePresence>
         </Fieldset>
       )}
 
@@ -561,7 +572,20 @@ export function ProjectForm({ project }: { project?: Project }) {
               status?.ok === false ? "text-red-400" : "text-muted-foreground"
             }`}
           >
-            {status?.text}
+            <AnimatePresence mode="wait" initial={false}>
+              {status && (
+                <motion.span
+                  key={status.text}
+                  className="block truncate"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                >
+                  {status.text}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </p>
           <div className="flex shrink-0 items-center gap-2">
             {project && (
@@ -585,9 +609,13 @@ export function ProjectForm({ project }: { project?: Project }) {
             <button
               type="submit"
               disabled={pending}
-              className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] disabled:opacity-60"
+              className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] disabled:cursor-progress disabled:opacity-80"
             >
-              {pending ? "Saving…" : project ? "Save" : "Create project"}
+              <PendingLabel
+                pending={pending && !deleting}
+                idle={project ? "Save" : "Create project"}
+                busy="Saving…"
+              />
             </button>
           </div>
         </div>
@@ -595,6 +623,14 @@ export function ProjectForm({ project }: { project?: Project }) {
     </form>
   );
 }
+
+/** A quick, blurred swap between the delete button and its confirmation. */
+const swapMotion = {
+  initial: { opacity: 0, filter: "blur(2px)" },
+  animate: { opacity: 1, filter: "blur(0px)" },
+  exit: { opacity: 0, filter: "blur(2px)" },
+  transition: { duration: 0.15, ease: EASE_OUT },
+} as const;
 
 const textareaClass =
   "w-full rounded-lg border border-white/10 bg-background/50 px-3 py-2.5 text-sm [field-sizing:content] min-h-20 max-h-[60vh] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 focus-visible:border-white/30 focus-visible:ring-2 focus-visible:ring-white/10";

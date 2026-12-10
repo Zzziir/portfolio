@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { EASE_OUT } from "@/lib/motion";
+import { FormError, FormSwap, SuccessCheck } from "@/components/ui/form-motion";
 
 type Status = "idle" | "working" | "success" | "error";
 
@@ -65,9 +68,10 @@ export function FeedbackForm() {
       body: JSON.stringify(values),
     })
       .then(async (res) => {
-        const data = (await res.json().catch(() => null)) as
-          | { ok: boolean; error?: string }
-          | null;
+        const data = (await res.json().catch(() => null)) as {
+          ok: boolean;
+          error?: string;
+        } | null;
         return {
           ok: res.ok && Boolean(data?.ok),
           error: data?.error,
@@ -91,95 +95,95 @@ export function FeedbackForm() {
     }
   }
 
-  if (status === "success") {
-    return <SuccessPanel name={values.name} />;
-  }
-
   return (
-    <div className="relative rounded-3xl border border-white/10 bg-card p-6 sm:p-8">
-      <p className="text-sm text-muted-foreground">
-        One quote, two details. It shows up here once I approve it.
-      </p>
-
-      <form onSubmit={handleSubmit} className="mt-6">
-        <Field label="Your feedback" htmlFor="quote">
-          <textarea
-            id="quote"
-            name="quote"
-            required
-            rows={4}
-            minLength={10}
-            maxLength={600}
-            value={values.quote}
-            onChange={set("quote")}
-            placeholder="What was it like working together?"
-            className={`${inputClass} resize-none`}
-          />
-        </Field>
-
-        <div className="grid gap-x-4 sm:grid-cols-2">
-          <Field label="Name" htmlFor="fb-name">
-            <input
-              id="fb-name"
-              name="name"
-              required
-              maxLength={80}
-              value={values.name}
-              onChange={set("name")}
-              placeholder="Jane Dela Cruz"
-              className={inputClass}
-            />
-          </Field>
-          <Field label="Role / company" htmlFor="fb-title">
-            <input
-              id="fb-title"
-              name="title"
-              required
-              maxLength={120}
-              value={values.title}
-              onChange={set("title")}
-              placeholder="Head of Product, Acme"
-              className={inputClass}
-            />
-          </Field>
-        </div>
-
-        {/* Honeypot: hidden from humans, catnip for bots. */}
-        <div
-          aria-hidden="true"
-          className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
-        >
-          <label htmlFor="fb-website">Website</label>
-          <input
-            id="fb-website"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={values.website}
-            onChange={set("website")}
-          />
-        </div>
-
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 text-sm text-[color:var(--brand-soft)]"
-          >
-            {error}
+    <FormSwap stateKey={status === "success" ? "success" : "form"}>
+      {status === "success" ? (
+        <SuccessPanel name={values.name} />
+      ) : (
+        <div className="relative rounded-3xl border border-white/10 bg-card p-6 sm:p-8">
+          <p className="text-sm text-muted-foreground">
+            One quote, two details. It shows up here once I approve it.
           </p>
-        )}
 
-        <button
-          type="submit"
-          className="mt-1 w-full rounded-xl bg-foreground py-3.5 text-[15px] font-medium text-background transition-transform hover:opacity-95 active:scale-[0.99]"
-        >
-          Share feedback
-        </button>
-      </form>
+          <form onSubmit={handleSubmit} className="mt-6">
+            <Field label="Your feedback" htmlFor="quote">
+              <textarea
+                id="quote"
+                name="quote"
+                required
+                rows={4}
+                minLength={10}
+                maxLength={600}
+                value={values.quote}
+                onChange={set("quote")}
+                placeholder="What was it like working together?"
+                className={`${inputClass} resize-none`}
+              />
+            </Field>
 
-      {status === "working" && <LaborOverlay step={step} />}
-    </div>
+            <div className="grid gap-x-4 sm:grid-cols-2">
+              <Field label="Name" htmlFor="fb-name">
+                <input
+                  id="fb-name"
+                  name="name"
+                  required
+                  maxLength={80}
+                  value={values.name}
+                  onChange={set("name")}
+                  placeholder="Jane Dela Cruz"
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="Role / company" htmlFor="fb-title">
+                <input
+                  id="fb-title"
+                  name="title"
+                  required
+                  maxLength={120}
+                  value={values.title}
+                  onChange={set("title")}
+                  placeholder="Head of Product, Acme"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+
+            {/* Honeypot: hidden from humans, catnip for bots. */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+            >
+              <label htmlFor="fb-website">Website</label>
+              <input
+                id="fb-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={values.website}
+                onChange={set("website")}
+              />
+            </div>
+
+            <FormError
+              message={error}
+              className="pb-4 text-sm text-[color:var(--brand-soft)]"
+            />
+
+            <button
+              type="submit"
+              className="mt-1 w-full rounded-xl bg-foreground py-3.5 text-[15px] font-medium text-background transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.98]"
+            >
+              Share feedback
+            </button>
+          </form>
+
+          <AnimatePresence>
+            {status === "working" && <LaborOverlay step={step} />}
+          </AnimatePresence>
+        </div>
+      )}
+    </FormSwap>
   );
 }
 
@@ -187,10 +191,14 @@ export function FeedbackForm() {
 function LaborOverlay({ step }: { step: number }) {
   const pct = Math.min(step, STEPS.length) / STEPS.length;
   return (
-    <div
+    <motion.div
       className="absolute inset-0 flex flex-col justify-center rounded-3xl border border-white/10 bg-card/95 p-8 backdrop-blur-sm"
       role="status"
       aria-live="polite"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+      transition={{ duration: 0.2, ease: EASE_OUT }}
     >
       <div className="mx-auto w-full max-w-xs">
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
@@ -208,7 +216,9 @@ function LaborOverlay({ step }: { step: number }) {
               <li
                 key={label}
                 className={`flex items-center gap-3 text-sm transition-colors ${
-                  done || active ? "text-foreground" : "text-muted-foreground/50"
+                  done || active
+                    ? "text-foreground"
+                    : "text-muted-foreground/50"
                 }`}
               >
                 <StepMark done={done} active={active} />
@@ -218,7 +228,7 @@ function LaborOverlay({ step }: { step: number }) {
           })}
         </ul>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -255,22 +265,7 @@ function SuccessPanel({ name }: { name: string }) {
   const firstName = name.trim().split(" ")[0] || "there";
   return (
     <div className="flex min-h-[320px] flex-col justify-center rounded-3xl border border-white/10 bg-card p-8 sm:p-10">
-      <div className="grid size-11 place-items-center rounded-full border border-white/10 bg-background/50">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="size-5 text-foreground"
-          aria-hidden="true"
-        >
-          <path
-            d="m5 13 4 4L19 7"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+      <SuccessCheck />
       <h3 className="mt-5 text-2xl font-bold tracking-tight">
         Got it, {firstName}.
       </h3>
