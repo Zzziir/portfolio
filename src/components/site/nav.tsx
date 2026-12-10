@@ -22,7 +22,7 @@ export function NavPill() {
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.1 }}
-        className="pointer-events-auto w-full max-w-[340px]"
+        className="pointer-events-auto w-full max-w-[360px]"
       >
         <div className="rounded-2xl border border-white/10 bg-card/80 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <div className="flex items-center justify-between gap-2">
@@ -34,15 +34,26 @@ export function NavPill() {
               {site.firstName}
               <span className="text-muted-foreground">.</span>
             </a>
-            <button
-              type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
-              className="grid size-9 place-items-center rounded-xl bg-foreground text-background transition-transform active:scale-95"
-            >
-              <MenuGlyph open={open} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              {/* The one primary action, on every page, never behind the menu. */}
+              <a
+                href={to("#contact")}
+                onClick={() => setOpen(false)}
+                className="flex h-10 items-center gap-1.5 rounded-xl bg-foreground px-4 text-[15px] font-medium text-background transition-transform duration-150 ease-out active:scale-[0.97]"
+              >
+                Let’s talk
+                <ArrowUpRight className="size-4" />
+              </a>
+              <button
+                type="button"
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+                className="grid size-10 place-items-center rounded-xl text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out hover:bg-white/[0.06] hover:text-foreground active:scale-[0.97]"
+              >
+                <MenuGlyph open={open} />
+              </button>
+            </div>
           </div>
 
           <AnimatePresence initial={false}>
@@ -73,14 +84,6 @@ export function NavPill() {
                     </motion.li>
                   ))}
                 </ul>
-                <a
-                  href={to("#contact")}
-                  onClick={() => setOpen(false)}
-                  className="m-1.5 flex items-center justify-center gap-1.5 rounded-xl bg-foreground py-3 text-[15px] font-medium text-background transition-opacity hover:opacity-90"
-                >
-                  Let’s talk
-                  <ArrowUpRight className="size-4" />
-                </a>
               </motion.div>
             )}
           </AnimatePresence>
@@ -90,21 +93,19 @@ export function NavPill() {
   );
 }
 
-/** Three-dot glyph that morphs to an X when open. */
+/** Two-bar menu glyph that turns into an X when open. */
 function MenuGlyph({ open }: { open: boolean }) {
   return (
-    <span className="relative block size-4">
-      {open ? (
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round">
-          <path d="M4 4l8 8M12 4l-8 8" />
-        </svg>
-      ) : (
-        <span className="flex h-full w-full items-center justify-center gap-[3px]">
-          <span className="size-[3px] rounded-full bg-current" />
-          <span className="size-[3px] rounded-full bg-current" />
-          <span className="size-[3px] rounded-full bg-current" />
-        </span>
-      )}
-    </span>
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      className="size-4"
+      aria-hidden
+    >
+      {open ? <path d="M4 4l8 8M12 4l-8 8" /> : <path d="M2.5 5.5h11M2.5 10.5h11" />}
+    </svg>
   );
 }
