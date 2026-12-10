@@ -19,9 +19,9 @@ export default function Home() {
       <main>
         <HeroAbout />
         <Proof />
+        <Work />
         <Statement />
         <Services />
-        <Work />
         <Stack />
         <Certifications />
         <Testimonials />
