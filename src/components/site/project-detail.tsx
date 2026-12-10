@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { Project } from "@/lib/projects";
@@ -10,9 +11,17 @@ import { ProjectMedia } from "@/components/site/project-media";
 import { StackTags } from "@/components/site/stack-tags";
 import { ArrowUpRight } from "@/components/icons";
 import { NAV_BACK } from "@/components/page-transition";
+import { MorphMedia, startProjectMorph } from "@/components/morph-media";
 
 export function ProjectDetail({ project }: { project: Project }) {
   const [first, ...rest] = project.sections;
+
+  // A browser back carries the hero image home to its card, like the link does.
+  useEffect(() => {
+    const onPop = () => startProjectMorph(project.slug);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [project.slug]);
 
   return (
     <article className="px-5 pb-24 pt-32 sm:px-8">
@@ -20,6 +29,7 @@ export function ProjectDetail({ project }: { project: Project }) {
         <Link
           href="/#work"
           transitionTypes={NAV_BACK}
+          onClick={() => startProjectMorph(project.slug)}
           className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <span className="transition-transform group-hover:-translate-x-0.5">←</span>
@@ -81,20 +91,23 @@ export function ProjectDetail({ project }: { project: Project }) {
           </p>
         </motion.div>
 
-        {/* Hero image */}
-        <Reveal className="mt-12" delay={0.1}>
-          <ProjectMedia
-            project={project}
-            src={project.image}
-            src2={project.platform === "mobile" ? project.image2 : undefined}
-            aspect={
-              project.platform === "web" ? "aspect-[16/9]" : "aspect-[16/10]"
-            }
-            rounded="rounded-2xl"
-            className="w-full ring-1 ring-white/10"
-            priority
-          />
-        </Reveal>
+        {/* Hero image: already in place (no reveal), so the card's image has
+            somewhere to morph to. */}
+        <div className="mt-12">
+          <MorphMedia slug={project.slug}>
+            <ProjectMedia
+              project={project}
+              src={project.image}
+              src2={project.platform === "mobile" ? project.image2 : undefined}
+              aspect={
+                project.platform === "web" ? "aspect-[16/9]" : "aspect-[16/10]"
+              }
+              rounded="rounded-2xl"
+              className="w-full ring-1 ring-white/10"
+              priority
+            />
+          </MorphMedia>
+        </div>
 
         {/* Body */}
         <div className="mt-16 max-w-3xl">

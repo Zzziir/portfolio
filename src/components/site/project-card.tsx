@@ -1,18 +1,22 @@
-import Link from "next/link";
 import { projectHref, type Project } from "@/lib/projects";
 import { ProjectMedia } from "@/components/site/project-media";
 import { StackTags } from "@/components/site/stack-tags";
 import { NAV_FORWARD } from "@/components/page-transition";
+import { MorphLink, MorphMedia } from "@/components/morph-media";
 
 /** A project card that links to its detail page. Shared by Work + MoreProjects. */
 export function ProjectCard({ project }: { project: Project }) {
   return (
-    <Link
+    <MorphLink
+      slug={project.slug}
       href={projectHref(project.slug)}
       transitionTypes={NAV_FORWARD}
       className="group block transition-transform duration-500 hover:-translate-y-1"
     >
-      <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
+      <MorphMedia
+        slug={project.slug}
+        className="overflow-hidden rounded-2xl ring-1 ring-white/10"
+      >
         <div className="transition-transform duration-700 ease-out group-hover:scale-[1.04]">
           {project.card ? (
             <ProjectMedia
@@ -31,7 +35,7 @@ export function ProjectCard({ project }: { project: Project }) {
             />
           )}
         </div>
-      </div>
+      </MorphMedia>
 
       <div className="mt-5">
         <div className="flex items-start justify-between gap-4">
@@ -52,6 +56,6 @@ export function ProjectCard({ project }: { project: Project }) {
 
         <StackTags tags={project.tags} className="mt-4" />
       </div>
-    </Link>
+    </MorphLink>
   );
 }

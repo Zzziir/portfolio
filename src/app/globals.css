@@ -207,6 +207,16 @@
     var(--vt-move) var(--ease-in-out) both vt-slide;
 }
 
+/* Shared project image: card <-> case-study hero. A brief blur mid-flight
+   hides the crossfade between two differently framed images. */
+::view-transition-group(.morph) {
+  animation-duration: var(--vt-move);
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+
 /* Loading handoff: the skeleton drops away fast, the content rises in. */
 ::view-transition-old(.slide-down) {
   animation:
@@ -261,6 +271,12 @@
     translate: 0 0;
   }
 }
+@keyframes vt-via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+
 /* Reduced motion: pages swap instantly, no sliding or morphing. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
