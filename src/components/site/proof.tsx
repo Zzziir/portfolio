@@ -3,6 +3,7 @@ import { brands, proof, type Brand } from "@/lib/content";
 import { projectHref } from "@/lib/projects";
 import { Reveal } from "@/components/reveal";
 import { NumberTicker } from "@/components/magicui/number-ticker";
+import { NAV_FORWARD } from "@/components/page-transition";
 
 /** Slim proof band - the numbers, out of the hero, still early on the page. */
 export function Proof() {
@@ -76,6 +77,7 @@ function BrandMark({ brand }: { brand: Brand }) {
   return (
     <Link
       href={projectHref(brand.slug)}
+      transitionTypes={NAV_FORWARD}
       aria-label={`${brand.name} case study`}
       className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground"
     >

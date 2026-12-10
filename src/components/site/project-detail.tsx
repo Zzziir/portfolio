@@ -9,6 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { ProjectMedia } from "@/components/site/project-media";
 import { StackTags } from "@/components/site/stack-tags";
 import { ArrowUpRight } from "@/components/icons";
+import { NAV_BACK } from "@/components/page-transition";
 
 export function ProjectDetail({ project }: { project: Project }) {
   const [first, ...rest] = project.sections;
@@ -18,6 +19,7 @@ export function ProjectDetail({ project }: { project: Project }) {
       <div className="mx-auto max-w-6xl">
         <Link
           href="/#work"
+          transitionTypes={NAV_BACK}
           className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <span className="transition-transform group-hover:-translate-x-0.5">←</span>
@@ -85,7 +87,9 @@ export function ProjectDetail({ project }: { project: Project }) {
             project={project}
             src={project.image}
             src2={project.platform === "mobile" ? project.image2 : undefined}
-            aspect={project.platform === "web" ? "aspect-[16/9]" : "aspect-[16/10]"}
+            aspect={
+              project.platform === "web" ? "aspect-[16/9]" : "aspect-[16/10]"
+            }
             rounded="rounded-2xl"
             className="w-full ring-1 ring-white/10"
             priority
@@ -136,6 +140,7 @@ function CaseStudyCta() {
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Link
           href="/#contact"
+          transitionTypes={NAV_BACK}
           className="inline-flex h-12 items-center gap-1.5 rounded-xl bg-foreground px-5 text-[15px] font-medium text-background transition-transform duration-150 ease-out active:scale-[0.97]"
         >
           Let’s talk

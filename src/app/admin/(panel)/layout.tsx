@@ -42,7 +42,10 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-background/85 backdrop-blur">
+      <header
+        className="sticky top-0 z-30 border-b border-white/10 bg-background/85 backdrop-blur"
+        style={{ viewTransitionName: "admin-header" }}
+      >
         <div className="mx-auto w-full max-w-[1680px] px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 pt-4">
           <p className="text-sm font-bold tracking-tight text-foreground">
             Lance<span className="text-muted-foreground">.</span>{" "}

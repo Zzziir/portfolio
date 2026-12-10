@@ -13,6 +13,7 @@ import {
 } from "@/lib/projects";
 import { deleteProject, saveProject } from "../actions";
 import { ImageField, inputClass } from "./image-field";
+import { NAV_BACK } from "@/components/page-transition";
 
 type SectionDraft = { key: string; heading: string; body: string };
 
@@ -183,7 +184,7 @@ export function ProjectForm({ project }: { project?: Project }) {
         setConfirmDelete(false);
         return;
       }
-      router.replace("/admin");
+      router.replace("/admin", { transitionTypes: NAV_BACK });
     });
   }
 
@@ -576,6 +577,7 @@ export function ProjectForm({ project }: { project?: Project }) {
             )}
             <Link
               href="/admin"
+              transitionTypes={NAV_BACK}
               className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               Back

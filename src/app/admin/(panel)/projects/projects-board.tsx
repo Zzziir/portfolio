@@ -25,6 +25,7 @@ import {
   setProjectVisible,
   type ActionResult,
 } from "../actions";
+import { NAV_FORWARD } from "@/components/page-transition";
 
 type Groups = Record<ProjectPlacement, Project[]>;
 
@@ -309,6 +310,7 @@ function ProjectRow({
 
         <Link
           href={`/admin/projects/${project.id}`}
+          transitionTypes={NAV_FORWARD}
           aria-label={`Edit ${project.name}`}
           className={`${iconButton} ml-1`}
         >

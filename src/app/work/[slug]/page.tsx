@@ -5,6 +5,7 @@ import { getAllProjects, getProjectBySlug } from "@/lib/projects-data";
 import { ProjectDetail } from "@/components/site/project-detail";
 import { MoreProjects } from "@/components/site/more-projects";
 import { Footer } from "@/components/site/footer";
+import { PageTransition } from "@/components/page-transition";
 
 type Params = { slug: string };
 
@@ -40,10 +41,12 @@ export default async function ProjectPage({
   if (!project) notFound();
 
   return (
-    <main>
-      <ProjectDetail project={project} />
-      <MoreProjects currentSlug={project.slug} />
-      <Footer />
-    </main>
+    <PageTransition>
+      <main>
+        <ProjectDetail project={project} />
+        <MoreProjects currentSlug={project.slug} />
+        <Footer />
+      </main>
+    </PageTransition>
   );
 }

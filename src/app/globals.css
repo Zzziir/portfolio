@@ -160,6 +160,117 @@
   }
 }
 
+/* ── Motion tokens ───────────────────────────────────────────────────────
+   One set of curves for CSS-driven motion: a strong ease-out for things
+   entering or responding, ease-in-out for things moving across the screen.
+   Exits are faster than entrances so the old state gets out of the way. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --vt-exit: 160ms;
+  --vt-enter: 240ms;
+  --vt-move: 420ms;
+}
+
+/* ── View transitions ────────────────────────────────────────────────────
+   Page-level navigation is spatial: going deeper (a case study) slides the
+   page left, coming back slides it right. A project's image morphs between
+   its card and the case-study hero so it reads as one object. */
+
+/* Clicks during a transition reach the live page instead of the overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    var(--vt-exit) var(--ease-out) both vt-fade reverse,
+    var(--vt-move) var(--ease-in-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    var(--vt-enter) var(--ease-out) var(--vt-exit) both vt-fade,
+    var(--vt-move) var(--ease-in-out) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    var(--vt-exit) var(--ease-out) both vt-fade reverse,
+    var(--vt-move) var(--ease-in-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    var(--vt-enter) var(--ease-out) var(--vt-exit) both vt-fade,
+    var(--vt-move) var(--ease-in-out) both vt-slide;
+}
+
+/* Loading handoff: the skeleton drops away fast, the content rises in. */
+::view-transition-old(.slide-down) {
+  animation:
+    var(--vt-exit) var(--ease-out) both vt-fade reverse,
+    var(--vt-exit) var(--ease-out) both vt-rise reverse;
+}
+::view-transition-new(.slide-up) {
+  animation:
+    var(--vt-enter) var(--ease-out) var(--vt-exit) both vt-fade,
+    var(--vt-move) var(--ease-out) both vt-rise;
+}
+
+/* The nav pill (and the admin header) are the fixed reference point: they
+   never slide with the page. */
+::view-transition-group(site-nav),
+::view-transition-group(admin-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-nav),
+::view-transition-old(admin-header) {
+  display: none;
+}
+::view-transition-new(site-nav),
+::view-transition-new(admin-header) {
+  animation: none;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 10px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+/* Reduced motion: pages swap instantly, no sliding or morphing. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
 /* Respect reduced-motion: collapse transitions/animations globally.
    Motion-driven components additionally gate with useReducedMotion. */
 @media (prefers-reduced-motion: reduce) {

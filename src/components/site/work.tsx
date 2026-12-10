@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { KineticText } from "@/components/magicui/kinetic-text";
 import { ProjectCard } from "@/components/site/project-card";
 import { ArrowUpRight } from "@/components/icons";
+import { NAV_FORWARD } from "@/components/page-transition";
 
 export async function Work() {
   const listed = await getListedProjects();
@@ -59,6 +60,7 @@ function BuildRow({ project }: { project: Project }) {
   return (
     <Link
       href={projectHref(project.slug)}
+      transitionTypes={NAV_FORWARD}
       className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-b border-white/10 py-5 transition-colors duration-200 hover:bg-white/[0.02] sm:grid-cols-[1fr_auto_auto]"
     >
       <span className="text-lg font-semibold tracking-tight text-pretty sm:text-xl">

@@ -2,12 +2,14 @@ import Link from "next/link";
 import { projectHref, type Project } from "@/lib/projects";
 import { ProjectMedia } from "@/components/site/project-media";
 import { StackTags } from "@/components/site/stack-tags";
+import { NAV_FORWARD } from "@/components/page-transition";
 
 /** A project card that links to its detail page. Shared by Work + MoreProjects. */
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={projectHref(project.slug)}
+      transitionTypes={NAV_FORWARD}
       className="group block transition-transform duration-500 hover:-translate-y-1"
     >
       <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
