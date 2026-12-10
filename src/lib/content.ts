@@ -28,7 +28,7 @@ export const site = {
   url: "https://portfolio.lanceamiel.site",
   metaDescription:
     "Lance Candelaria - Solutions Designer & Product Engineer. I design and ship products end to end, interface and API, with seven shipped to production.",
-  availability: "Available for 1 project - Q3 2026", // TODO
+  availability: "Taking new projects now",
   resumeUrl: "/lance-candelaria-resume.pdf", // TODO: drop the real file in /public
   socials: [
     { label: "GitHub", handle: "Zzziir", href: "https://github.com/Zzziir" },
