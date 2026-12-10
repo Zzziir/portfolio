@@ -97,10 +97,7 @@ export function FeedbackForm() {
 
   return (
     <div className="relative rounded-3xl border border-white/10 bg-card p-6 sm:p-8">
-      <h3 className="text-xl font-semibold tracking-tight">
-        Worked with me? Leave a note.
-      </h3>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         One quote, two details. It shows up here once I approve it.
       </p>
 

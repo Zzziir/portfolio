@@ -3,6 +3,7 @@ import type { PublicTestimonial } from "@/lib/testimonials";
 import { Reveal } from "@/components/reveal";
 import { KineticText } from "@/components/magicui/kinetic-text";
 import { FeedbackForm } from "@/components/site/feedback-form";
+import { Plus } from "@/components/icons";
 
 /** Approved testimonials, newest first. Never throws: if the table or env is
  * not ready yet, the section simply shows its empty state + the form. */
@@ -80,11 +81,18 @@ export async function Testimonials() {
           </Reveal>
         )}
 
-        {/* Rule 03/08: let visitors add proof, one click away. */}
+        {/* Rule 03/08: let visitors add proof, one click away, without a
+            second full form competing with the contact form right below. */}
         <Reveal delay={0.1}>
-          <div className="mx-auto mt-14 max-w-xl">
-            <FeedbackForm />
-          </div>
+          <details className="group mt-10">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl border border-white/10 px-4 text-[15px] font-medium text-muted-foreground transition-colors duration-200 hover:bg-white/[0.04] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground group-open:text-foreground [&::-webkit-details-marker]:hidden">
+              <Plus className="size-4 transition-transform duration-200 ease-out group-open:rotate-45" />
+              Worked with me? Leave a note
+            </summary>
+            <div className="mt-6 max-w-xl">
+              <FeedbackForm />
+            </div>
+          </details>
         </Reveal>
       </div>
     </section>
