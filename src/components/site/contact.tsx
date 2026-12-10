@@ -8,6 +8,9 @@ import { SocialIcon, ArrowUpRight } from "@/components/icons";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
+/** Only profiles with a real link: a dead "#" icon costs more trust than it adds. */
+const liveSocials = site.socials.filter((s) => s.href !== "#");
+
 export function Contact() {
   const [values, setValues] = useState({
     name: "",
@@ -81,7 +84,7 @@ export function Contact() {
 
           <Reveal delay={0.2}>
             <div className="flex items-center gap-3">
-              {site.socials.map((s) => (
+              {liveSocials.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
