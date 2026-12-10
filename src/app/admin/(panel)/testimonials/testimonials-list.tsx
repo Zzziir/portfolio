@@ -1,8 +1,13 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Testimonial, TestimonialStatus } from "@/lib/testimonials";
+import { listItemMotion } from "@/lib/motion";
 import { updateTestimonialStatus } from "../actions";
+import { EmptyQueue } from "../empty-queue";
+
+type StatusChange = { id: string; status: TestimonialStatus };
 
 type Filter = "all" | TestimonialStatus;
 
@@ -14,8 +19,15 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
 ];
 
-export function TestimonialsList({ items }: { items: Testimonial[] }) {
+export function TestimonialsList({ items: saved }: { items: Testimonial[] }) {
   const [filter, setFilter] = useState<Filter>("pending");
+  // Apply a decision immediately so the card leaves its queue on click; the
+  // server's answer replaces it (or restores the card if the save failed).
+  const [items, applyChange] = useOptimistic(
+    saved,
+    (state, change: StatusChange) =>
+      state.map((t) => (t.id === change.id ? { ...t, status: change.status } : t)),
+  );
 
   const visible = useMemo(
     () =>
@@ -48,31 +60,38 @@ export function TestimonialsList({ items }: { items: Testimonial[] }) {
         })}
       </div>
 
-      {visible.length === 0 ? (
-        <p className="mt-10 text-sm text-muted-foreground">
-          No feedback here yet.
-        </p>
-      ) : (
-        <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+      <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <AnimatePresence initial={false}>
           {visible.map((t) => (
-            <TestimonialCard key={t.id} testimonial={t} />
+            <TestimonialCard key={t.id} testimonial={t} onChange={applyChange} />
           ))}
-        </ul>
-      )}
+        </AnimatePresence>
+      </ul>
+      <EmptyQueue show={visible.length === 0}>No feedback here yet.</EmptyQueue>
     </div>
   );
 }
 
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+function TestimonialCard({
+  testimonial,
+  onChange,
+}: {
+  testimonial: Testimonial;
+  onChange: (change: StatusChange) => void;
+}) {
   const [pending, startTransition] = useTransition();
   const isPending = testimonial.status === "pending";
 
   function onChangeStatus(status: TestimonialStatus) {
-    startTransition(() => updateTestimonialStatus(testimonial.id, status));
+    startTransition(async () => {
+      onChange({ id: testimonial.id, status });
+      await updateTestimonialStatus(testimonial.id, status);
+    });
   }
 
   return (
-    <li
+    <motion.li
+      {...listItemMotion}
       className={`rounded-2xl border bg-card p-5 transition-opacity ${
         pending ? "opacity-60" : ""
       } ${isPending ? "border-[color:var(--brand)]/40" : "border-white/10"}`}
@@ -122,7 +141,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
           </span>
         )}
       </div>
-    </li>
+    </motion.li>
   );
 }
 

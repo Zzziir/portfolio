@@ -46,10 +46,12 @@ export type ProofStat = {
   suffix?: string;
   decimals?: number;
   label: string;
+  /** Shorter label for tight spots (the mobile hero). Falls back to `label`. */
+  short?: string;
 };
 
 export const proof: ProofStat[] = [
-  { value: 7, label: "products shipped to production" },
+  { value: 7, label: "products shipped to production", short: "products shipped" },
   { value: 3, label: "platforms: iOS, Android, web" },
   { value: 2, label: "disciplines: design + engineering" },
   { value: 2, suffix: "+", label: "years shipping products" },

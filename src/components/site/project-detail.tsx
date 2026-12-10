@@ -1,22 +1,35 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { Project } from "@/lib/projects";
+import { site } from "@/lib/content";
 import { EASE_OUT } from "@/lib/motion";
 import { Reveal } from "@/components/reveal";
 import { ProjectMedia } from "@/components/site/project-media";
 import { StackTags } from "@/components/site/stack-tags";
 import { ArrowUpRight } from "@/components/icons";
+import { NAV_BACK } from "@/components/page-transition";
+import { MorphMedia, startProjectMorph } from "@/components/morph-media";
 
 export function ProjectDetail({ project }: { project: Project }) {
   const [first, ...rest] = project.sections;
+
+  // A browser back carries the hero image home to its card, like the link does.
+  useEffect(() => {
+    const onPop = () => startProjectMorph(project.slug);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [project.slug]);
 
   return (
     <article className="px-5 pb-24 pt-32 sm:px-8">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/#work"
+          transitionTypes={NAV_BACK}
+          onClick={() => startProjectMorph(project.slug)}
           className="group inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <span className="transition-transform group-hover:-translate-x-0.5">←</span>
@@ -78,18 +91,23 @@ export function ProjectDetail({ project }: { project: Project }) {
           </p>
         </motion.div>
 
-        {/* Hero image */}
-        <Reveal className="mt-12" delay={0.1}>
-          <ProjectMedia
-            project={project}
-            src={project.image}
-            src2={project.platform === "mobile" ? project.image2 : undefined}
-            aspect={project.platform === "web" ? "aspect-[16/9]" : "aspect-[16/10]"}
-            rounded="rounded-2xl"
-            className="w-full ring-1 ring-white/10"
-            priority
-          />
-        </Reveal>
+        {/* Hero image: already in place (no reveal), so the card's image has
+            somewhere to morph to. */}
+        <div className="mt-12">
+          <MorphMedia slug={project.slug}>
+            <ProjectMedia
+              project={project}
+              src={project.image}
+              src2={project.platform === "mobile" ? project.image2 : undefined}
+              aspect={
+                project.platform === "web" ? "aspect-[16/9]" : "aspect-[16/10]"
+              }
+              rounded="rounded-2xl"
+              className="w-full ring-1 ring-white/10"
+              priority
+            />
+          </MorphMedia>
+        </div>
 
         {/* Body */}
         <div className="mt-16 max-w-3xl">
@@ -115,8 +133,40 @@ export function ProjectDetail({ project }: { project: Project }) {
             <Section key={section.heading} section={section} />
           ))}
         </div>
+
+        <CaseStudyCta />
       </div>
     </article>
+  );
+}
+
+/** The case study ends on the next step, not on its last paragraph. */
+function CaseStudyCta() {
+  return (
+    <Reveal className="mt-20 max-w-3xl border-t border-white/10 pt-12">
+      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        Have a problem like this one?
+      </h2>
+      <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
+        Tell me about it. I reply within 24 hours.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Link
+          href="/#contact"
+          transitionTypes={NAV_BACK}
+          className="inline-flex h-12 items-center gap-1.5 rounded-xl bg-foreground px-5 text-[15px] font-medium text-background transition-transform duration-150 ease-out active:scale-[0.97]"
+        >
+          Let’s talk
+          <ArrowUpRight className="size-4" />
+        </Link>
+        <a
+          href={`mailto:${site.email}`}
+          className="text-[15px] font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          {site.email}
+        </a>
+      </div>
+    </Reveal>
   );
 }
 

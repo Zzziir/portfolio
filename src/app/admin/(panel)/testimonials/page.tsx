@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Testimonial } from "@/lib/testimonials";
 import { TestimonialsList } from "./testimonials-list";
+import { PageTransition } from "@/components/page-transition";
 
 export default async function TestimonialsPage() {
   const { data } = await getSupabaseAdmin()
@@ -12,7 +13,7 @@ export default async function TestimonialsPage() {
   const testimonials = (data ?? []) as Testimonial[];
 
   return (
-    <>
+    <PageTransition>
       <h1 className="text-3xl font-bold tracking-tight text-foreground">
         Testimonials
       </h1>
@@ -23,6 +24,6 @@ export default async function TestimonialsPage() {
       <div className="mt-8">
         <TestimonialsList items={testimonials} />
       </div>
-    </>
+    </PageTransition>
   );
 }

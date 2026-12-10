@@ -1,8 +1,16 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { EASE_OUT } from "@/lib/motion";
+
+/**
+ * Flips true after the first hydration. A Reveal that mounts later belongs to
+ * a page reached by client navigation, where the page transition already
+ * carries the entrance: replaying every scroll reveal (and hiding a morphing
+ * project image behind opacity 0) would make the return trip feel slow.
+ */
+let hydrated = false;
 
 type RevealProps = {
   children: ReactNode;
@@ -15,8 +23,9 @@ type RevealProps = {
 };
 
 /**
- * Fade + rise a block into view once. Collapses to a plain fade (no travel)
- * when the user prefers reduced motion.
+ * Fade + rise a block into view once, on the first page load. Collapses to a
+ * plain fade (no travel) when the user prefers reduced motion, and renders
+ * in place when mounted after a client navigation.
  */
 export function Reveal({
   children,
@@ -26,15 +35,19 @@ export function Reveal({
   as = "div",
 }: RevealProps) {
   const reduce = useReducedMotion();
+  const [settled] = useState(() => hydrated);
+  useEffect(() => {
+    hydrated = true;
+  }, []);
   const MotionTag = motion[as] as typeof motion.div;
 
   return (
     <MotionTag
       className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : y }}
+      initial={settled ? false : { opacity: 0, y: reduce ? 0 : y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.8, ease: EASE_OUT, delay }}
+      transition={{ duration: 0.6, ease: EASE_OUT, delay }}
     >
       {children}
     </MotionTag>

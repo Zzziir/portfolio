@@ -39,6 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Smooth scrolling is for in-page anchors. Route changes jump instantly
+      // so a page transition never captures a page mid-scroll.
+      data-scroll-behavior="smooth"
       className={`dark grain ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">

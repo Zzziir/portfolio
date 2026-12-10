@@ -9,21 +9,20 @@ import { Testimonials } from "@/components/site/testimonials";
 // import { Thoughts } from "@/components/site/thoughts";
 import { Contact } from "@/components/site/contact";
 import { Footer } from "@/components/site/footer";
-import { FloatingCta } from "@/components/site/floating-cta";
+import { PageTransition } from "@/components/page-transition";
 
 // ISR: regenerate so newly approved testimonials appear without a redeploy.
 export const revalidate = 60;
 
 export default function Home() {
   return (
-    <>
-      <FloatingCta />
+    <PageTransition>
       <main>
         <HeroAbout />
         <Proof />
+        <Work />
         <Statement />
         <Services />
-        <Work />
         <Stack />
         <Certifications />
         <Testimonials />
@@ -31,6 +30,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-    </>
+    </PageTransition>
   );
 }

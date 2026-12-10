@@ -10,11 +10,11 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { about, site } from "@/lib/content";
+import { about, proof, site } from "@/lib/content";
 import { EASE_OUT } from "@/lib/motion";
 import { FloatingObjects } from "@/components/site/floating-objects";
 import { HeroGrid } from "@/components/site/hero-grid";
-import { ArrowUpRight } from "@/components/icons";
+import { ArrowDown, ArrowUpRight } from "@/components/icons";
 import { KineticText } from "@/components/magicui/kinetic-text";
 
 /** One side of the flip card: a full-bleed 3D portrait with an editorial tag. */
@@ -50,6 +50,9 @@ const heroCardWidth = (viewportWidth: number) =>
   0.32 * Math.min(viewportWidth * 0.8, 380);
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** The lead proof stat, surfaced in the hero so a result is above the fold. */
+const headlineProof = proof[0];
 
 /**
  * Hero + About as one region sharing a SINGLE portrait card.
@@ -172,9 +175,23 @@ export function HeroAbout() {
         <HeroGrid />
         <FloatingObjects />
 
-        <div className="pointer-events-none absolute inset-x-5 bottom-6 z-20 flex items-end justify-between font-mono text-xs text-muted-foreground sm:inset-x-8">
-          <span className="text-foreground">©{new Date().getFullYear()}</span>
-          <span className="hidden sm:block">/ SHIPPING SINCE {site.since}</span>
+        {/* The 6-second test: role (headline), one result, the next step. */}
+        <div className="absolute inset-x-5 bottom-6 z-20 flex items-end justify-between gap-4 text-xs sm:inset-x-8 sm:text-sm">
+          <p className="font-mono uppercase leading-snug tracking-wide text-muted-foreground">
+            <span className="text-foreground">
+              {headlineProof.value}{" "}
+              <span className="sm:hidden">{headlineProof.short ?? headlineProof.label}</span>
+              <span className="hidden sm:inline">{headlineProof.label}</span>
+            </span>
+            <span className="hidden sm:inline"> / since {site.since}</span>
+          </p>
+          <a
+            href="#work"
+            className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-foreground"
+          >
+            See the work
+            <ArrowDown className="size-4 transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
+          </a>
         </div>
 
         {/* Just the headline - like the reference. Card sits below it.

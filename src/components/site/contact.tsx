@@ -5,8 +5,17 @@ import { site } from "@/lib/content";
 import { Reveal } from "@/components/reveal";
 import { KineticText } from "@/components/magicui/kinetic-text";
 import { SocialIcon, ArrowUpRight } from "@/components/icons";
+import {
+  FormError,
+  FormSwap,
+  PendingLabel,
+  SuccessCheck,
+} from "@/components/ui/form-motion";
 
 type Status = "idle" | "submitting" | "success" | "error";
+
+/** Only profiles with a real link: a dead "#" icon costs more trust than it adds. */
+const liveSocials = site.socials.filter((s) => s.href !== "#");
 
 export function Contact() {
   const [values, setValues] = useState({
@@ -29,9 +38,10 @@ export function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = (await res.json().catch(() => null)) as
-        | { ok: boolean; error?: string }
-        | null;
+      const data = (await res.json().catch(() => null)) as {
+        ok: boolean;
+        error?: string;
+      } | null;
 
       if (res.ok && data?.ok) {
         setStatus("success");
@@ -45,9 +55,10 @@ export function Contact() {
     }
   }
 
-  const set = (key: keyof typeof values) => (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => setValues((v) => ({ ...v, [key]: e.target.value }));
+  const set =
+    (key: keyof typeof values) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setValues((v) => ({ ...v, [key]: e.target.value }));
 
   return (
     <section id="contact" className="px-5 py-24 sm:px-8 sm:py-28">
@@ -64,8 +75,8 @@ export function Contact() {
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-6 max-w-md text-pretty text-base leading-relaxed text-muted-foreground">
-                Have a role or a problem worth solving? Tell me about it - I reply
-                within 24 hours.
+                Have a role or a problem worth solving? Tell me about it - I
+                reply within 24 hours.
               </p>
             </Reveal>
             <Reveal delay={0.15}>
@@ -81,7 +92,7 @@ export function Contact() {
 
           <Reveal delay={0.2}>
             <div className="flex items-center gap-3">
-              {site.socials.map((s) => (
+              {liveSocials.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
@@ -99,81 +110,89 @@ export function Contact() {
 
         {/* Right: form */}
         <Reveal delay={0.1}>
-          {status === "success" ? (
-            <SuccessPanel name={values.name} />
-          ) : (
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-3xl border border-white/10 bg-card p-6 sm:p-8"
-            >
-              <Field label="Name" htmlFor="name">
-                <input
-                  id="name"
-                  name="name"
-                  required
-                  maxLength={100}
-                  value={values.name}
-                  onChange={set("name")}
-                  placeholder="Enter your name"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Email" htmlFor="email">
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  maxLength={254}
-                  value={values.email}
-                  onChange={set("email")}
-                  placeholder="Enter your email"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Your project" htmlFor="project">
-                <textarea
-                  id="project"
-                  name="project"
-                  required
-                  rows={4}
-                  maxLength={2000}
-                  value={values.project}
-                  onChange={set("project")}
-                  placeholder="Tell me about your project"
-                  className={`${inputClass} resize-none`}
-                />
-              </Field>
-
-              {/* Honeypot: hidden from humans, catnip for bots. */}
-              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label htmlFor="website">Website</label>
-                <input
-                  id="website"
-                  name="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={values.website}
-                  onChange={set("website")}
-                />
-              </div>
-
-              {error && (
-                <p role="alert" className="mb-4 text-sm text-[color:var(--brand-soft)]">
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={status === "submitting"}
-                className="mt-2 w-full rounded-xl bg-foreground py-3.5 text-[15px] font-medium text-background transition-transform hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          <FormSwap stateKey={status === "success" ? "success" : "form"}>
+            {status === "success" ? (
+              <SuccessPanel name={values.name} />
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-3xl border border-white/10 bg-card p-6 sm:p-8"
               >
-                {status === "submitting" ? "Sending…" : "Submit"}
-              </button>
-            </form>
-          )}
+                <Field label="Name" htmlFor="name">
+                  <input
+                    id="name"
+                    name="name"
+                    required
+                    maxLength={100}
+                    value={values.name}
+                    onChange={set("name")}
+                    placeholder="Enter your name"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Email" htmlFor="email">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    maxLength={254}
+                    value={values.email}
+                    onChange={set("email")}
+                    placeholder="Enter your email"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Your project" htmlFor="project">
+                  <textarea
+                    id="project"
+                    name="project"
+                    required
+                    rows={4}
+                    maxLength={2000}
+                    value={values.project}
+                    onChange={set("project")}
+                    placeholder="Tell me about your project"
+                    className={`${inputClass} resize-none`}
+                  />
+                </Field>
+
+                {/* Honeypot: hidden from humans, catnip for bots. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                >
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={values.website}
+                    onChange={set("website")}
+                  />
+                </div>
+
+                <FormError
+                  message={error}
+                  className="pb-4 text-sm text-[color:var(--brand-soft)]"
+                />
+
+                <button
+                  type="submit"
+                  disabled={status === "submitting"}
+                  className="mt-2 flex w-full justify-center rounded-xl bg-foreground py-3.5 text-[15px] font-medium text-background transition-[transform,opacity] duration-150 ease-out hover:opacity-95 active:scale-[0.98] disabled:cursor-progress disabled:opacity-80"
+                >
+                  <PendingLabel
+                    pending={status === "submitting"}
+                    idle="Send message"
+                    busy="Sending…"
+                  />
+                </button>
+              </form>
+            )}
+          </FormSwap>
         </Reveal>
       </div>
     </section>
@@ -184,22 +203,7 @@ function SuccessPanel({ name }: { name: string }) {
   const firstName = name.trim().split(" ")[0] || "there";
   return (
     <div className="flex h-full min-h-[320px] flex-col justify-center rounded-3xl border border-white/10 bg-card p-8 sm:p-10">
-      <div className="grid size-11 place-items-center rounded-full border border-white/10 bg-background/50">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="size-5 text-foreground"
-          aria-hidden="true"
-        >
-          <path
-            d="m5 13 4 4L19 7"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+      <SuccessCheck />
       <h3 className="mt-5 text-2xl font-bold tracking-tight">
         Message sent, {firstName}.
       </h3>
