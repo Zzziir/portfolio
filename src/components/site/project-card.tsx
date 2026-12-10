@@ -3,17 +3,8 @@ import { projectHref, type Project } from "@/lib/projects";
 import { ProjectMedia } from "@/components/site/project-media";
 import { StackTags } from "@/components/site/stack-tags";
 
-/**
- * A project card that links to its detail page. Shared by Work + MoreProjects.
- * `compact` renders a tighter card for the secondary builds.
- */
-export function ProjectCard({
-  project,
-  compact = false,
-}: {
-  project: Project;
-  compact?: boolean;
-}) {
+/** A project card that links to its detail page. Shared by Work + MoreProjects. */
+export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={projectHref(project.slug)}
@@ -42,13 +33,7 @@ export function ProjectCard({
 
       <div className="mt-5">
         <div className="flex items-start justify-between gap-4">
-          <h3
-            className={
-              compact
-                ? "text-xl font-semibold tracking-tight"
-                : "text-2xl font-semibold tracking-tight"
-            }
-          >
+          <h3 className="text-2xl font-semibold tracking-tight">
             {project.result}
           </h3>
           <span className="mt-1 shrink-0 font-mono text-xs text-muted-foreground">
@@ -58,12 +43,10 @@ export function ProjectCard({
 
         <p className="mt-1.5 text-sm text-muted-foreground">{project.context}</p>
 
-        {/* Rule 05 - lead with the decision (featured cards only) */}
-        {!compact && (
-          <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground/80">
-            {project.decision}
-          </p>
-        )}
+        {/* Rule 05 - lead with the decision */}
+        <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-muted-foreground/80">
+          {project.decision}
+        </p>
 
         <StackTags tags={project.tags} className="mt-4" />
       </div>
