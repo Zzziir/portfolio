@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { Project } from "@/lib/projects";
+import { site } from "@/lib/content";
 import { EASE_OUT } from "@/lib/motion";
 import { Reveal } from "@/components/reveal";
 import { ProjectMedia } from "@/components/site/project-media";
@@ -115,8 +116,39 @@ export function ProjectDetail({ project }: { project: Project }) {
             <Section key={section.heading} section={section} />
           ))}
         </div>
+
+        <CaseStudyCta />
       </div>
     </article>
+  );
+}
+
+/** The case study ends on the next step, not on its last paragraph. */
+function CaseStudyCta() {
+  return (
+    <Reveal className="mt-20 max-w-3xl border-t border-white/10 pt-12">
+      <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        Have a problem like this one?
+      </h2>
+      <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
+        Tell me about it. I reply within 24 hours.
+      </p>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Link
+          href="/#contact"
+          className="inline-flex h-12 items-center gap-1.5 rounded-xl bg-foreground px-5 text-[15px] font-medium text-background transition-transform duration-150 ease-out active:scale-[0.97]"
+        >
+          Let’s talk
+          <ArrowUpRight className="size-4" />
+        </Link>
+        <a
+          href={`mailto:${site.email}`}
+          className="text-[15px] font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        >
+          {site.email}
+        </a>
+      </div>
+    </Reveal>
   );
 }
 
