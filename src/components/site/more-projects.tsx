@@ -3,11 +3,14 @@ import { Reveal } from "@/components/reveal";
 import { KineticText } from "@/components/magicui/kinetic-text";
 import { ProjectCard } from "@/components/site/project-card";
 
-/** Grid of the other projects, shown at the bottom of a detail page. */
+/** How many other projects a detail page suggests: a next step, not a menu. */
+const SUGGESTED = 2;
+
+/** The next projects to read, featured first, shown at the bottom of a detail page. */
 export async function MoreProjects({ currentSlug }: { currentSlug: string }) {
-  const others = (await getListedProjects()).filter(
-    (p) => p.slug !== currentSlug,
-  );
+  const others = (await getListedProjects())
+    .filter((p) => p.slug !== currentSlug)
+    .slice(0, SUGGESTED);
   if (others.length === 0) return null;
 
   return (
