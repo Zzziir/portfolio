@@ -31,3 +31,21 @@ export const clipUp: Variants = {
     transition: { duration: 0.9, ease: EASE_OUT },
   },
 };
+
+/**
+ * A card in a live list (admin queues): it settles in, leaves fast with a
+ * blur when acted on, and its neighbours glide into the gap (`layout`).
+ * Use on a motion element inside <AnimatePresence>.
+ */
+export const listItemMotion = {
+  layout: true,
+  initial: { opacity: 0, scale: 0.97 },
+  animate: { opacity: 1, scale: 1 },
+  exit: {
+    opacity: 0,
+    scale: 0.96,
+    filter: "blur(4px)",
+    transition: { duration: 0.18, ease: EASE_OUT },
+  },
+  transition: { type: "spring", duration: 0.45, bounce: 0 },
+} as const;

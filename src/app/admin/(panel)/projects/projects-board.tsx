@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Reorder, useDragControls } from "motion/react";
+import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import {
   ArrowDown,
   ArrowUp,
@@ -26,6 +26,7 @@ import {
   type ActionResult,
 } from "../actions";
 import { NAV_FORWARD } from "@/components/page-transition";
+import { listItemMotion } from "@/lib/motion";
 
 type Groups = Record<ProjectPlacement, Project[]>;
 
@@ -79,6 +80,29 @@ export function ProjectsBoard({ projects }: { projects: Project[] }) {
 
   function persistOrder(placement: ProjectPlacement, items: Project[]) {
     run(() => reorderProjects(placement, items.map((p) => p.id)));
+  }
+
+  // Moves and visibility apply locally first, so a row leaves one group and
+  // lands in the other on click; a failed save restores the server's order.
+  function move(project: Project, from: ProjectPlacement) {
+    const to: ProjectPlacement = from === "featured" ? "more" : "featured";
+    setGroups((g) => ({
+      ...g,
+      [from]: g[from].filter((p) => p.id !== project.id),
+      [to]: [...g[to], { ...project, placement: to }],
+    }));
+    run(() => moveProject(project.id, to));
+  }
+
+  function toggleVisible(project: Project) {
+    const visible = !project.visible;
+    setGroups((g) => ({
+      ...g,
+      [project.placement]: g[project.placement].map((p) =>
+        p.id === project.id ? { ...p, visible } : p,
+      ),
+    }));
+    run(() => setProjectVisible(project.id, visible));
   }
 
   function nudge(placement: ProjectPlacement, index: number, delta: -1 | 1) {
@@ -139,6 +163,7 @@ export function ProjectsBoard({ projects }: { projects: Project[] }) {
                   }}
                   className="divide-y divide-white/[0.06]"
                 >
+                  <AnimatePresence initial={false}>
                   {items.map((project, index) => (
                     <ProjectRow
                       key={project.id}
@@ -155,19 +180,11 @@ export function ProjectsBoard({ projects }: { projects: Project[] }) {
                         dropped.current = null;
                       }}
                       onNudge={(delta) => nudge(placement, index, delta)}
-                      onToggleVisible={() =>
-                        run(() => setProjectVisible(project.id, !project.visible))
-                      }
-                      onMove={() =>
-                        run(() =>
-                          moveProject(
-                            project.id,
-                            placement === "featured" ? "more" : "featured",
-                          ),
-                        )
-                      }
+                      onToggleVisible={() => toggleVisible(project)}
+                      onMove={() => move(project, placement)}
                     />
                   ))}
+                  </AnimatePresence>
                 </Reorder.Group>
               )}
             </section>
@@ -211,6 +228,9 @@ function ProjectRow({
       dragListener={false}
       dragControls={controls}
       onDragEnd={onDragEnd}
+      initial={listItemMotion.initial}
+      animate={listItemMotion.animate}
+      exit={listItemMotion.exit}
       className="relative flex flex-wrap items-center gap-x-3 gap-y-2 bg-background py-3 sm:flex-nowrap"
     >
       <button

@@ -1,23 +1,35 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   SUBMISSION_STATUSES,
   type ContactSubmission,
   type SubmissionStatus,
 } from "@/lib/contact";
+import { listItemMotion } from "@/lib/motion";
+import { EmptyQueue } from "../empty-queue";
 import { updateStatus } from "../actions";
+
+type StatusChange = { id: string; status: SubmissionStatus };
 
 type Filter = "all" | SubmissionStatus;
 
 const FILTERS: Filter[] = ["all", "new", "read", "replied", "archived"];
 
 export function SubmissionsList({
-  submissions,
+  submissions: saved,
 }: {
   submissions: ContactSubmission[];
 }) {
   const [filter, setFilter] = useState<Filter>("all");
+  // Move a message to its new status at once; under a status filter it slides
+  // out of the queue. The server's answer replaces this optimistic copy.
+  const [submissions, applyChange] = useOptimistic(
+    saved,
+    (state, change: StatusChange) =>
+      state.map((s) => (s.id === change.id ? { ...s, status: change.status } : s)),
+  );
 
   const visible = useMemo(
     () =>
@@ -52,31 +64,38 @@ export function SubmissionsList({
         })}
       </div>
 
-      {visible.length === 0 ? (
-        <p className="mt-10 text-sm text-muted-foreground">
-          No messages here yet.
-        </p>
-      ) : (
-        <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+      <ul className="mt-6 grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <AnimatePresence initial={false}>
           {visible.map((s) => (
-            <SubmissionCard key={s.id} submission={s} />
+            <SubmissionCard key={s.id} submission={s} onChange={applyChange} />
           ))}
-        </ul>
-      )}
+        </AnimatePresence>
+      </ul>
+      <EmptyQueue show={visible.length === 0}>No messages here yet.</EmptyQueue>
     </div>
   );
 }
 
-function SubmissionCard({ submission }: { submission: ContactSubmission }) {
+function SubmissionCard({
+  submission,
+  onChange,
+}: {
+  submission: ContactSubmission;
+  onChange: (change: StatusChange) => void;
+}) {
   const [pending, startTransition] = useTransition();
   const isNew = submission.status === "new";
 
   function onChangeStatus(status: SubmissionStatus) {
-    startTransition(() => updateStatus(submission.id, status));
+    startTransition(async () => {
+      onChange({ id: submission.id, status });
+      await updateStatus(submission.id, status);
+    });
   }
 
   return (
-    <li
+    <motion.li
+      {...listItemMotion}
       className={`rounded-2xl border bg-card p-5 transition-opacity ${
         pending ? "opacity-60" : ""
       } ${isNew ? "border-[color:var(--brand)]/40" : "border-white/10"}`}
@@ -118,7 +137,7 @@ function SubmissionCard({ submission }: { submission: ContactSubmission }) {
           ))}
         </select>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
