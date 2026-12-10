@@ -173,7 +173,7 @@ export function Contact() {
                 disabled={status === "submitting"}
                 className="mt-2 w-full rounded-xl bg-foreground py-3.5 text-[15px] font-medium text-background transition-transform hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {status === "submitting" ? "Sending…" : "Submit"}
+                {status === "submitting" ? "Sending…" : "Send message"}
               </button>
             </form>
           )}
