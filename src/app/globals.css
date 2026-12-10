@@ -172,6 +172,36 @@
   --vt-move: 420ms;
 }
 
+/* ── Skeleton loaders ────────────────────────────────────────────────────
+   A flat block with a soft highlight sweeping across it. The sweep is a
+   transformed pseudo-element, so it stays on the compositor. */
+@layer components {
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--muted);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(237, 234, 225, 0.045),
+      transparent
+    );
+    animation: skeleton-sweep 1.4s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* ── View transitions ────────────────────────────────────────────────────
    Page-level navigation is spatial: going deeper (a case study) slides the
    page left, coming back slides it right. A project's image morphs between

@@ -30,3 +30,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
     </ViewTransition>
   );
 }
+
+/** A loading skeleton: slides in like the page it stands for, then drops
+ * away fast when the real content arrives. */
+export function SkeletonTransition({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition enter={directional} exit="slide-down" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
